@@ -423,7 +423,7 @@ function persist(){ LS.save(S); }
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const audio=$("#audio");
-let curLesson=null, units=[], timing=[], activeIdx=-1, userScrollUntil=0;
+let curLesson=null, units=[], timing=[], activeIdx=-1, userScrollUntil=0, autoScrollUntil=0;
 let TIMINGS=null, timingsLoaded=false;
 function ensureTimings(){
   if(timingsLoaded) return Promise.resolve();
@@ -505,7 +505,7 @@ function buildReading(L){
     r.appendChild(sdiv);
   });
 }
-function esc(s){ return s.replace(/"/g,"&quot;"); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
 function collectUnits(){
   units=$$("#reading .ru");
@@ -522,8 +522,11 @@ function openLesson(id){
   activeIdx=-1; timing=[];
   // audio
   audio.pause(); setPlayIcon(false);
+  $("#missing").style.display="none";
+  $("#cur").textContent="0:00"; $("#dur").textContent="0:00"; $("#seek").value=0;
   audio.src=curLesson.audio;
   audio.load();
+  audio.playbackRate=parseFloat(S.rate||1);
   // restore saved position
   const p=S.progress[id]||{};
   audio.addEventListener("loadedmetadata", onMeta, {once:true});
@@ -589,6 +592,7 @@ function highlight(i){
   if(S.mode==="both" && S.follow && Date.now()>userScrollUntil){
     const rect=u.getBoundingClientRect();
     const target=window.scrollY+rect.top-window.innerHeight*0.38;
+    autoScrollUntil=Date.now()+1000;
     window.scrollTo({top:target,behavior:"smooth"});
   }
   if(S.mode==="listen") updateListen();
@@ -634,10 +638,10 @@ $("#play").onclick=()=>{ if(audio.paused){ audio.play().catch(()=>{}); } else au
 $("#back15").onclick=()=>{ audio.currentTime=Math.max(0,audio.currentTime-15); };
 $("#fwd15").onclick=()=>{ audio.currentTime=Math.min(audio.duration||1e9,audio.currentTime+15); };
 $("#seek").oninput=e=>{ if(audio.duration){ audio.currentTime=e.target.value/1000*audio.duration; } };
-$("#rate").onchange=e=>{ audio.playbackRate=parseFloat(e.target.value); };
+$("#rate").onchange=e=>{ audio.playbackRate=parseFloat(e.target.value); S.rate=e.target.value; persist(); };
 $$("#seg button").forEach(b=> b.onclick=()=>applyMode(b.dataset.mode));
 $("#followSw").onclick=function(){ S.follow=!S.follow; this.classList.toggle("on",S.follow); persist(); };
-window.addEventListener("scroll",()=>{ if(S.mode==="both") userScrollUntil=Date.now()+2600; },{passive:true});
+window.addEventListener("scroll",()=>{ if(S.mode==="both" && Date.now()>autoScrollUntil) userScrollUntil=Date.now()+2600; },{passive:true});
 
 /* done button */
 function refreshDoneBtn(){
@@ -646,7 +650,7 @@ function refreshDoneBtn(){
   b.textContent=done?"✓ Completed":"Mark lesson complete";
   b.className="btn "+(done?"done":"gold");
 }
-$("#doneBtn").onclick=()=>{ const done=S.progress[curLesson.id]&&S.progress[curLesson.id].done; markDone(!done); };
+$("#doneBtn").onclick=()=>{ if(!curLesson) return; const done=S.progress[curLesson.id]&&S.progress[curLesson.id].done; markDone(!done); };
 function markDone(v){
   if(!curLesson)return; const p=S.progress[curLesson.id]||(S.progress[curLesson.id]={});
   p.done=v; if(v)p.pct=100; persist(); refreshDoneBtn();
@@ -682,7 +686,9 @@ $("#resetBtn").onclick=()=>{ if(confirm("Clear all progress and saved spots? Thi
 
 /* ---------------- init ---------------- */
 applyTheme(); applyFont();
-$("#rate").value="1";
+$("#followSw").classList.toggle("on", !!S.follow);
+$("#rate").value=String(S.rate||"1");
+audio.playbackRate=parseFloat(S.rate||1);
 renderHome();
 ensureTimings();
 window.addEventListener("beforeunload",persist);
