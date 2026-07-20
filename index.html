@@ -41,6 +41,12 @@ body{font-family:var(--sans);color:var(--text);line-height:1.5;-webkit-font-smoo
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 img{max-width:100%}
 
+#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(24px + env(safe-area-inset-bottom));
+  z-index:80;background:var(--ink2);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:88vw;
+  text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.35);border:1px solid var(--gold);opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
 /* ---------- top bar ---------- */
 header.top{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#2a4d78,var(--ink) 60%,var(--ink2));
   color:#fff;border-bottom:2px solid var(--gold);box-shadow:0 2px 16px rgba(21,41,66,.30);
@@ -407,6 +413,26 @@ html[data-theme="dark"] .cbanner h3{color:#eaf0f8}
   </div>
 </div>
 
+<!-- NOTIFY LEADERS -->
+<div class="cover" id="notifyOverlay">
+  <div class="cmodal">
+    <div class="cmhead"><h3>Let your leaders know</h3><button class="x" id="notifyX" aria-label="Close">&times;</button></div>
+    <div class="cmbody">
+      <p style="color:var(--muted);font-size:14px;margin-bottom:12px">
+        You've finished all seven lessons. We'll send your name and today's date to your ward leaders so they know you've completed the course.
+      </p>
+      <label for="notifyName">Your full name</label>
+      <input id="notifyName" type="text" placeholder="Enter your full name" autocomplete="name">
+      <div class="donerow" style="margin:16px 0 2px;gap:10px">
+        <button class="btn gold" id="notifySend">Send</button>
+        <button class="btn ghost" id="notifySkip">Not now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
 <audio id="audio" preload="metadata"></audio>
 
 <script>
@@ -652,8 +678,10 @@ function refreshDoneBtn(){
 }
 $("#doneBtn").onclick=()=>{ if(!curLesson) return; const done=S.progress[curLesson.id]&&S.progress[curLesson.id].done; markDone(!done); };
 function markDone(v){
-  if(!curLesson)return; const p=S.progress[curLesson.id]||(S.progress[curLesson.id]={});
+  if(!curLesson)return;
+  const p=S.progress[curLesson.id]||(S.progress[curLesson.id]={});
   p.done=v; if(v)p.pct=100; persist(); refreshDoneBtn();
+  if(v) maybeNotify();
 }
 
 /* ---------------- nav ---------------- */
@@ -682,7 +710,7 @@ function applyFont(){ document.documentElement.style.setProperty("--fs",String(S
   if(audio&&isFinite(audio.duration))computeTiming(); }
 $("#fPlus").onclick=()=>{ S.fs=Math.min(1.5,+(S.fs+0.1).toFixed(2)); applyFont(); persist(); };
 $("#fMinus").onclick=()=>{ S.fs=Math.max(0.85,+(S.fs-0.1).toFixed(2)); applyFont(); persist(); };
-$("#resetBtn").onclick=()=>{ if(confirm("Clear all progress and saved spots? This can't be undone.")){ S.progress={}; persist(); renderHome(); refreshDoneBtn(); alert("Progress cleared."); } };
+$("#resetBtn").onclick=()=>{ if(confirm("Clear all progress and saved spots? This can't be undone.")){ S.progress={}; S.notified=false; S.noticeDeclined=false; delete S.pendingNotice; persist(); renderHome(); refreshDoneBtn(); alert("Progress cleared."); } };
 
 /* ---------------- init ---------------- */
 applyTheme(); applyFont();
@@ -747,6 +775,66 @@ $("#certPrint").onclick=()=>{
   w.document.write('<html><head><title>Certificate</title><style>@page{size:landscape;margin:0}html,body{margin:0}img{width:100%;display:block}</style></head><body><img src="'+data+'"></body></html>');
   w.document.close(); w.focus(); setTimeout(()=>{ w.print(); },400);
 };
+
+/* ---------------- notify leaders ---------------- */
+/* Paste the Apps Script Web App URL here (ends in /exec). Leave blank to disable. */
+const NOTIFY_URL = "https://script.google.com/macros/s/AKfy...../exec";
+
+function toast(msg, ms){
+  const t=$("#toast"); if(!t) return;
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"), ms||4000);
+}
+function allLessonsDone(){
+  return LESSONS.every(L => S.progress[L.id] && S.progress[L.id].done);
+}
+function postNotice(payload){
+  return fetch(NOTIFY_URL,{
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(payload)
+  });
+}
+function sendNotice(payload){
+  if(!NOTIFY_URL) return;
+  S.pendingNotice = payload; persist();
+  postNotice(payload).then(()=>{
+    S.notified = true; delete S.pendingNotice; persist();
+    toast("Your leaders have been notified. Congratulations!", 5000);
+  }).catch(()=>{
+    toast("Saved \u2014 we'll notify your leaders once you're back online.", 5000);
+  });
+}
+function maybeNotify(){
+  if(!NOTIFY_URL || S.notified || S.noticeDeclined) return;
+  if(!allLessonsDone()) return;
+  const nm = (S.name||"").trim();
+  if(nm){ sendNotice({name:nm, date:fmtDate(new Date())}); return; }
+  $("#notifyName").value = "";
+  $("#notifyOverlay").classList.add("show");
+}
+$("#notifySend").onclick = ()=>{
+  const nm = $("#notifyName").value.trim();
+  if(!nm){ $("#notifyName").focus(); return; }
+  S.name = nm; persist();
+  $("#notifyOverlay").classList.remove("show");
+  sendNotice({name:nm, date:fmtDate(new Date())});
+};
+$("#notifySkip").onclick = ()=>{ S.noticeDeclined=true; persist(); $("#notifyOverlay").classList.remove("show"); };
+$("#notifyX").onclick = ()=>{ $("#notifyOverlay").classList.remove("show"); };
+$("#notifyOverlay").onclick = (e)=>{ if(e.target.id==="notifyOverlay") $("#notifyOverlay").classList.remove("show"); };
+
+/* retry a queued notice on load and whenever we regain connectivity */
+function retryNotice(){
+  if(!NOTIFY_URL || S.notified || !S.pendingNotice) return;
+  postNotice(S.pendingNotice).then(()=>{
+    S.notified=true; delete S.pendingNotice; persist();
+    toast("Your leaders have been notified. Congratulations!", 5000);
+  }).catch(()=>{});
+}
+window.addEventListener("online", retryNotice);
+retryNotice();
+maybeNotify();
 
 /* service worker */
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
