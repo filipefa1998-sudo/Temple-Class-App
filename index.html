@@ -625,7 +625,7 @@ function highlight(i){
 }
 function curUnitIndex(){
   if(!timing.length) return -1;
-  const t=audio.currentTime; let lo=0,hi=timing.length-1,ans=0;
+  const t=audio.currentTime; let lo=0,hi=timing.length-1,ans=-1;   // -1 = still in the spoken introduction
   while(lo<=hi){ const mid=(lo+hi)>>1; if(timing[mid]<=t){ans=mid;lo=mid+1;}else hi=mid-1; }
   return ans;
 }
@@ -643,7 +643,7 @@ function seekToUnit(i){ if(timing[i]!=null){ audio.currentTime=timing[i]+0.01; i
 audio.addEventListener("timeupdate", ()=>{
   $("#cur").textContent=fmt(audio.currentTime);
   if(audio.duration){ $("#seek").value=Math.round(audio.currentTime/audio.duration*1000); }
-  const i=curUnitIndex(); if(i>=0) highlight(i);
+  const i=curUnitIndex(); if(i>=0) highlight(i); else clearActive();
   // save + progress
   if(curLesson){
     const id=curLesson.id; const p=S.progress[id]||(S.progress[id]={});
@@ -777,8 +777,9 @@ $("#certPrint").onclick=()=>{
 };
 
 /* ---------------- notify leaders ---------------- */
-/* Paste the Apps Script Web App URL here (ends in /exec). Leave blank to disable. */
-const NOTIFY_URL = "https://script.google.com/macros/s/AKfy...../exec";
+/* Paste the Apps Script Web App URL here (ends in /exec). While it is blank the
+   app does not ask for a name or promise that leaders will be told. */
+const NOTIFY_URL = "";
 
 function toast(msg, ms){
   const t=$("#toast"); if(!t) return;
@@ -788,52 +789,59 @@ function toast(msg, ms){
 function allLessonsDone(){
   return LESSONS.every(L => S.progress[L.id] && S.progress[L.id].done);
 }
+/* Resolves only when the script answers {"ok":true}, so an error page is never
+   mistaken for a delivered notice. */
 function postNotice(payload){
   return fetch(NOTIFY_URL,{
     method:"POST",
     headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify(payload)
-  });
+  }).then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(j=>{ if(!j||j.ok!==true) throw new Error("Notice not accepted"); });
+}
+let noticeInFlight=false;
+function deliverNotice(){
+  if(!NOTIFY_URL || S.notified || !S.pendingNotice || noticeInFlight) return Promise.resolve(false);
+  noticeInFlight=true;
+  return postNotice(S.pendingNotice).then(()=>{
+    S.notified = true; delete S.pendingNotice; persist();
+    toast("Your leaders have been notified. Congratulations!", 5000);
+    return true;
+  }).catch(()=>false).finally(()=>{ noticeInFlight=false; });
 }
 function sendNotice(payload){
   if(!NOTIFY_URL) return;
   S.pendingNotice = payload; persist();
-  postNotice(payload).then(()=>{
-    S.notified = true; delete S.pendingNotice; persist();
-    toast("Your leaders have been notified. Congratulations!", 5000);
-  }).catch(()=>{
-    toast("Saved \u2014 we'll notify your leaders once you're back online.", 5000);
+  deliverNotice().then(sent=>{
+    if(!sent) toast("Saved. We'll try to notify your leaders again next time you open the app.", 5000);
   });
 }
 function maybeNotify(){
-  if(!NOTIFY_URL || S.notified || S.noticeDeclined) return;
+  if(!NOTIFY_URL || S.notified || S.noticeDeclined || S.pendingNotice) return;
   if(!allLessonsDone()) return;
   const nm = (S.name||"").trim();
-  if(nm){ sendNotice({name:nm, date:fmtDate(new Date())}); return; }
+  if(nm){ sendNotice(newNotice(nm)); return; }
   $("#notifyName").value = "";
   $("#notifyOverlay").classList.add("show");
+}
+/* the id lets the script ignore a repeat of a notice it already received */
+function newNotice(name){
+  return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,10), name, date:fmtDate(new Date())};
 }
 $("#notifySend").onclick = ()=>{
   const nm = $("#notifyName").value.trim();
   if(!nm){ $("#notifyName").focus(); return; }
   S.name = nm; persist();
   $("#notifyOverlay").classList.remove("show");
-  sendNotice({name:nm, date:fmtDate(new Date())});
+  sendNotice(newNotice(nm));
 };
 $("#notifySkip").onclick = ()=>{ S.noticeDeclined=true; persist(); $("#notifyOverlay").classList.remove("show"); };
 $("#notifyX").onclick = ()=>{ $("#notifyOverlay").classList.remove("show"); };
 $("#notifyOverlay").onclick = (e)=>{ if(e.target.id==="notifyOverlay") $("#notifyOverlay").classList.remove("show"); };
 
 /* retry a queued notice on load and whenever we regain connectivity */
-function retryNotice(){
-  if(!NOTIFY_URL || S.notified || !S.pendingNotice) return;
-  postNotice(S.pendingNotice).then(()=>{
-    S.notified=true; delete S.pendingNotice; persist();
-    toast("Your leaders have been notified. Congratulations!", 5000);
-  }).catch(()=>{});
-}
-window.addEventListener("online", retryNotice);
-retryNotice();
+window.addEventListener("online", deliverNotice);
+deliverNotice();
 maybeNotify();
 
 /* service worker */
