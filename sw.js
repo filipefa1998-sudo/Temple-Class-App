@@ -2,8 +2,10 @@
    The page and its data are fetched from the network first, so a new release
    shows up the next time someone opens the app online. The saved copy is used
    when they are offline or the connection is very slow.
-   Audio files are large, so they stream from the network and are never cached here. */
-const CACHE = "efoh-shell-v2";
+   Audio files are large, so they stream from the network and are never cached here.
+   Recordings a person chose to save are in AUDIO_CACHE, which index.html manages. */
+const AUDIO_CACHE = "efoh-audio-v1";
+const CACHE = "efoh-shell-v3";
 const SHELL = ["./", "./index.html", "./manifest.json", "./timings.json", "./icon-192.png", "./icon-512.png"];
 const SLOW_MS = 4000;
 
@@ -16,7 +18,7 @@ self.addEventListener("install", e => {
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(
-    ks.filter(k => k !== CACHE).map(k => caches.delete(k))
+    ks.filter(k => k !== CACHE && k !== AUDIO_CACHE).map(k => caches.delete(k))
   )).then(() => self.clients.claim()));
 });
 
