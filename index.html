@@ -545,7 +545,7 @@ function openLesson(id){
   $("#rEpi").innerHTML=`“${curLesson.scripture.text}”<span class="ref">${curLesson.scripture.ref}</span>`;
   $("#brandSub").textContent="Lesson "+curLesson.num;
   buildReading(curLesson); collectUnits();
-  activeIdx=-1; timing=[];
+  activeIdx=-1; timing=[]; audioPrimed=false;
   // audio
   audio.pause(); setPlayIcon(false);
   $("#missing").style.display="none";
@@ -563,6 +563,39 @@ function openLesson(id){
   window.scrollTo(0,0);
 }
 let pendingSeek=0;
+
+/* ---------------- start audio ----------------
+   Some phones (iOS 26 home-screen apps, WebKit bug 295518) stay silent unless the
+   source is set again right before play(). So the first play of a lesson, and any
+   play after an error, reloads the recording inside the same tap. */
+let audioPrimed=false, startCheck=0;
+function startPlayback(at){
+  if(!curLesson) return;
+  const pos = at!=null ? at : (audio.readyState>=1 ? audio.currentTime : pendingSeek);
+  if(!audioPrimed || audio.error || audio.networkState===3){
+    audioPrimed=true;
+    pendingSeek=pos;
+    $("#missing").style.display="none";
+    audio.addEventListener("loadedmetadata", onMeta, {once:true});
+    audio.src=curLesson.audio;
+    audio.load();
+    audio.playbackRate=parseFloat(S.rate||1);
+  } else if(at!=null) audio.currentTime=at;
+  const id=curLesson.id;
+  const p=audio.play();
+  if(p) p.catch(e=>{ if(e.name!=="AbortError" && curLesson && curLesson.id===id) audioFailed(e.name); });
+  clearTimeout(startCheck);
+  const from=pos;
+  startCheck=setTimeout(()=>{
+    if(!audio.paused && curLesson && curLesson.id===id && Math.abs(audio.currentTime-from)<0.1) audioFailed("no progress");
+  },15000);
+}
+function audioFailed(why){
+  audioPrimed=false;                       // the next tap starts from scratch
+  audio.pause(); setPlayIcon(false);
+  const code=why+", "+(audio.error?audio.error.code:0)+"-"+audio.networkState+"-"+audio.readyState;
+  toast("The audio didn't start. Check your connection and press play again. ("+code+")", 9000);
+}
 function onMeta(){
   computeTiming();
   if(pendingSeek>0 && pendingSeek<audio.duration-2){ audio.currentTime=pendingSeek; }
@@ -638,9 +671,10 @@ function updateListen(){
   $("#listenCtx").textContent = nxt? (nxt.dataset.text||nxt.textContent).slice(0,90)+"…" : "";
 }
 
-function seekToUnit(i){ if(timing[i]!=null){ audio.currentTime=timing[i]+0.01; if(audio.paused) audio.play(); } }
+function seekToUnit(i){ if(timing[i]!=null){ if(audio.paused) startPlayback(timing[i]+0.01); else audio.currentTime=timing[i]+0.01; } }
 
 audio.addEventListener("timeupdate", ()=>{
+  if(audio.readyState<1) return;            // reloading: keep the saved spot
   $("#cur").textContent=fmt(audio.currentTime);
   if(audio.duration){ $("#seek").value=Math.round(audio.currentTime/audio.duration*1000); }
   const i=curUnitIndex(); if(i>=0) highlight(i); else clearActive();
@@ -660,7 +694,7 @@ audio.addEventListener("error", ()=>{ if(audio.src){ $("#missing").style.display
 let saveT=0; function throttleSave(){ const n=Date.now(); if(n-saveT>2500){saveT=n;persist();} }
 
 /* ---------------- controls ---------------- */
-$("#play").onclick=()=>{ if(audio.paused){ audio.play().catch(()=>{}); } else audio.pause(); };
+$("#play").onclick=()=>{ if(audio.paused) startPlayback(); else audio.pause(); };
 $("#back15").onclick=()=>{ audio.currentTime=Math.max(0,audio.currentTime-15); };
 $("#fwd15").onclick=()=>{ audio.currentTime=Math.min(audio.duration||1e9,audio.currentTime+15); };
 $("#seek").oninput=e=>{ if(audio.duration){ audio.currentTime=e.target.value/1000*audio.duration; } };
