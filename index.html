@@ -510,7 +510,7 @@ html[data-theme="dark"] .sizes button[aria-pressed="true"]{background:var(--gold
       <button class="btn gold big" type="submit" id="welGo">Start</button>
       <div style="text-align:center"><button class="textbtn" type="button" id="welCancel">Cancel</button></div>
     </form>
-    <p class="fine" id="welFine">There is no password. Your name goes on your certificate. When you finish all seven lessons, your name and email are sent to your ward leaders so they know.</p>
+    <p class="fine" id="welFine">There is no password. Your name goes on your certificate. Your ward leaders can see your name and which lessons you have finished. When you finish all seven, your email is sent to them too.</p>
   </div>
 </div>
 
@@ -992,6 +992,7 @@ function markDone(v){
   if(v){ if(allLessonsDone()&&!S.completedAt) S.completedAt=Date.now(); }
   else if(p.pct>=99) p.pct=99;
   persist(); refreshDoneBtn();
+  shareProgress();
   if(v){ $("#nextBox").scrollIntoView({behavior:"smooth",block:"nearest"}); maybeNotify(); }
 }
 
@@ -1076,7 +1077,7 @@ $("#welForm").onsubmit=e=>{
   S.first=clean("#wFirst"); S.last=clean("#wLast"); S.email=clean("#wEmail");
   const name=S.first+" "+S.last;
   if(name!==S.name) delete S.certName;
-  S.name=name; persist();
+  S.name=name; S.toldProgress=true; persist(); shareProgress();
   if(document.activeElement) document.activeElement.blur();   // put the phone's keyboard away
   renderContinue();
   if(edit){ goBack(); toast("Saved."); return; }
@@ -1247,6 +1248,25 @@ function newNotice(){
 window.addEventListener("online", deliverNotice);
 deliverNotice();
 
+/* ---------------- finished lessons ----------------
+   Sends the name and the finished lessons to the same script as the leader notice.
+   It only answers "ok": nothing can be read back. S.sent is what the script last
+   accepted, so anything newer is sent on the next lesson, app start or reconnect.
+   The name goes as "who" because older copies of the script treat any message
+   with a "name" as a completion notice and email the leaders. */
+let progressBusy=false;
+function shareProgress(){
+  if(!NOTIFY_URL || !signedIn() || progressBusy) return;
+  const done=LESSONS.filter(L=>isDone(L.id)).map(L=>L.num), now=S.name+"|"+done.join(",");
+  if(S.sent===now || (!done.length&&!S.sent)) return;
+  if(!S.deviceId){ S.deviceId=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join(""); persist(); }
+  progressBusy=true;
+  postNotice({type:"progress", id:S.deviceId, who:S.name, lessons:done})
+    .then(()=>{ progressBusy=false; S.sent=now; persist(); shareProgress(); })
+    .catch(()=>{ progressBusy=false; });
+}
+window.addEventListener("online", shareProgress);
+
 /* ---------------- first screen ---------------- */
 if(allLessonsDone()&&!S.completedAt){       // finished before the app kept the date
   S.completedAt=Date.parse(S.pendingNotice&&S.pendingNotice.date)||Date.now(); persist();
@@ -1255,6 +1275,11 @@ renderHome();
 if(!signedIn()) fillWelcome();
 go(history.state||{l:null,o:null},true);
 maybeNotify();
+if(signedIn()&&!S.toldProgress){            // signed in before lessons were shared
+  S.toldProgress=true; persist();
+  toast("New: your ward leaders can now see which lessons you have finished.", 7000);
+}
+shareProgress();
 
 /* service worker */
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
