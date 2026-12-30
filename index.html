@@ -510,7 +510,7 @@ html[data-theme="dark"] .sizes button[aria-pressed="true"]{background:var(--gold
       <button class="btn gold big" type="submit" id="welGo">Start</button>
       <div style="text-align:center"><button class="textbtn" type="button" id="welCancel">Cancel</button></div>
     </form>
-    <p class="fine" id="welFine">There is no password. Your name goes on your certificate. Your ward leaders can see your name and which lessons you have finished. When you finish all seven, your email is sent to them too.</p>
+    <p class="fine" id="welFine">There is no password. Your name goes on your certificate. When you finish all seven lessons, your name and email are sent to your ward leaders so they know.</p>
   </div>
 </div>
 
@@ -992,7 +992,6 @@ function markDone(v){
   if(v){ if(allLessonsDone()&&!S.completedAt) S.completedAt=Date.now(); }
   else if(p.pct>=99) p.pct=99;
   persist(); refreshDoneBtn();
-  shareProgress();
   if(v){ $("#nextBox").scrollIntoView({behavior:"smooth",block:"nearest"}); maybeNotify(); }
 }
 
@@ -1077,7 +1076,7 @@ $("#welForm").onsubmit=e=>{
   S.first=clean("#wFirst"); S.last=clean("#wLast"); S.email=clean("#wEmail");
   const name=S.first+" "+S.last;
   if(name!==S.name) delete S.certName;
-  S.name=name; S.toldProgress=true; persist(); shareProgress();
+  S.name=name; persist();
   if(document.activeElement) document.activeElement.blur();   // put the phone's keyboard away
   renderContinue();
   if(edit){ goBack(); toast("Saved."); return; }
@@ -1248,32 +1247,6 @@ function newNotice(){
 window.addEventListener("online", deliverNotice);
 deliverNotice();
 
-/* ---------------- ward tracker ----------------
-   Sends the name and the finished lessons to the ward's temple tracker, which only
-   signed-in committee members can read. This device writes one record under a random
-   id and can't read any back. S.sent is what the tracker last accepted: anything
-   newer is sent again on the next lesson, app start or reconnect. */
-const TRACKER_URL="https://firestore.googleapis.com/v1/projects/temple-family-history-tracker/databases/(default)/documents/courseProgress/";
-const TRACKER_KEY="AIzaSyDO3n2x7XJmzWnoVpZcLAVkOwbjFWIByd0";   // identifies the project; the Firestore rules control access
-let progressBusy=false;
-function shareProgress(){
-  if(!signedIn() || progressBusy) return;
-  const done=LESSONS.filter(L=>isDone(L.id)).map(L=>L.num), now=S.name+"|"+done.join(",");
-  if(S.sent===now || (!done.length&&!S.sent)) return;
-  if(!S.deviceId){ S.deviceId=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join(""); persist(); }
-  const d=new Date(), day=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-  progressBusy=true;
-  fetch(TRACKER_URL+S.deviceId+"?key="+TRACKER_KEY,{
-    method:"PATCH", headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({fields:{
-      name:{stringValue:S.name}, updated:{stringValue:day},
-      lessons:{arrayValue:{values:done.map(n=>({integerValue:String(n)}))}}
-    }})
-  }).then(r=>{ progressBusy=false; if(r.ok){ S.sent=now; persist(); shareProgress(); } })
-    .catch(()=>{ progressBusy=false; });
-}
-window.addEventListener("online", shareProgress);
-
 /* ---------------- first screen ---------------- */
 if(allLessonsDone()&&!S.completedAt){       // finished before the app kept the date
   S.completedAt=Date.parse(S.pendingNotice&&S.pendingNotice.date)||Date.now(); persist();
@@ -1282,11 +1255,6 @@ renderHome();
 if(!signedIn()) fillWelcome();
 go(history.state||{l:null,o:null},true);
 maybeNotify();
-if(signedIn()&&!S.toldProgress){            // signed in before lessons were shared
-  S.toldProgress=true; persist();
-  toast("New: your ward leaders can now see which lessons you have finished.", 7000);
-}
-shareProgress();
 
 /* service worker */
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
