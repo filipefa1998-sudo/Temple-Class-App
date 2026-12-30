@@ -42,9 +42,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 img{max-width:100%}
 
 #toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(24px + env(safe-area-inset-bottom));
-  z-index:80;background:var(--ink2);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:88vw;
+  z-index:80;background:var(--ink2);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;width:max-content;max-width:min(88vw,420px);
   text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.35);border:1px solid var(--gold);opacity:0;pointer-events:none;
   transition:opacity .25s,transform .25s}
+body:has(.player.show) #toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* ---------- top bar ---------- */
@@ -52,17 +53,20 @@ header.top{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#2
   color:#fff;border-bottom:2px solid var(--gold);box-shadow:0 2px 16px rgba(21,41,66,.30);
   padding-top:env(safe-area-inset-top)}
 html[data-theme="dark"] header.top{background:linear-gradient(180deg,#16304f,var(--ink) 60%,var(--ink2))}
-.topin{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px;height:56px;padding:0 14px}
-.topin .back{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.12);display:none;
-  align-items:center;justify-content:center;flex:0 0 auto}
+.topin{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:8px;height:56px;padding:0 14px}
+.topin .back{height:44px;border-radius:11px;background:rgba(255,255,255,.14);display:none;padding:0 14px 0 8px;
+  align-items:center;justify-content:center;gap:4px;flex:0 0 auto;color:#fff;font-size:15px;font-weight:600}
 .topin .back svg{width:18px;height:18px;fill:#fff}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:600;font-size:16px;
   letter-spacing:.2px;line-height:1.15;min-width:0}
 .brand .glyph{width:24px;height:24px;flex:0 0 auto;fill:var(--gold);filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
 .brand .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand .sub{font-family:var(--sans);font-size:11px;font-weight:500;color:#cdd6e6;letter-spacing:.4px}
+body.in-lesson .brand .glyph,body.in-lesson .brand .t{display:none}
+body.in-lesson .brand{padding-left:6px}
+body.in-lesson .brand .sub{font-size:14px;color:#fff;white-space:nowrap}
 .spacer{flex:1}
-.iconbtn{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.12);display:flex;
+.iconbtn{width:44px;height:44px;border-radius:11px;color:#fff;font-size:20px;font-weight:700;background:rgba(255,255,255,.12);display:flex;
   align-items:center;justify-content:center;flex:0 0 auto}
 .iconbtn svg{width:18px;height:18px;fill:#fff}
 
@@ -254,7 +258,53 @@ html[data-theme="dark"] .cbanner h3{color:#eaf0f8}
 .cmbody{padding:18px}
 .cmbody label{font-size:12.5px;font-weight:700;color:var(--text);letter-spacing:.2px}
 #certName{width:100%;margin-top:7px;padding:12px 13px;border:1px solid var(--line);border-radius:10px;
-  font-size:15px;background:var(--card);color:var(--text)}
+  font-size:16px;background:var(--card);color:var(--text)}
+/* ---------- easy-use additions ---------- */
+.btn.big{width:100%;min-height:54px;font-size:17px;padding:13px 20px}
+.textbtn{display:inline-block;min-height:44px;padding:10px 12px;font-size:14.5px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.lcard:focus-visible,button:focus-visible{outline:3px solid var(--celest);outline-offset:2px}
+.contcard{background:var(--card);border:1px solid var(--gold-line);border-radius:16px;padding:18px;box-shadow:var(--shadow);text-align:center;margin:0 0 6px}
+.contcard .hi{font-size:14px;color:var(--muted)}
+.contcard .what{font-family:var(--serif);font-size:19px;line-height:1.3;color:var(--ink);margin:4px 0 14px}
+html[data-theme="dark"] .contcard .what,html[data-theme="dark"] .nextbox h3,html[data-theme="dark"] .page h2,html[data-theme="dark"] .page h3{color:#eaf0f8}
+.helplink{display:block;margin:20px auto 0}
+.saverow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;margin:0 0 18px;font-size:14px;color:var(--muted)}
+.saverow .btn{min-height:44px}
+.saverow .ok{color:var(--ok);font-weight:600}
+html[data-theme="dark"] .saverow .ok{color:#7fc79b}
+.nextbox{display:none;margin:34px 0 10px;padding:22px 18px 12px;border:1px solid var(--gold-line);border-radius:16px;text-align:center;background:var(--card);box-shadow:var(--shadow);scroll-margin:90px 0 190px}
+.nextbox.show{display:block}
+.nextbox .tick{color:var(--ok);font-weight:700;font-size:16px}
+html[data-theme="dark"] .nextbox .tick{color:#7fc79b}
+.nextbox h3{font-family:var(--serif);font-size:19px;line-height:1.3;color:var(--ink);margin:6px 0 16px}
+.page{position:fixed;inset:0;z-index:70;background:var(--ground);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.page.show{display:block}
+.pagein{max-width:520px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom))}
+.page h2{font-family:var(--serif);font-size:25px;line-height:1.2;color:var(--ink);font-weight:600}
+.page h3{font-family:var(--serif);font-size:18.5px;color:var(--ink);margin:26px 0 6px}
+.page p,.page li{font-size:16px;line-height:1.55}
+.page p.lead{color:var(--muted);margin:8px 0 18px}
+.page ol,.page ul{padding-left:24px;margin:8px 0}
+.page li{margin:8px 0}
+.page .spire{display:block;width:48px;height:48px;margin:0 auto 8px;fill:var(--gold)}
+.field{margin:0 0 14px}
+.field label,.flabel{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
+.field input{width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--gold-line);border-radius:12px;font-size:17px;font-family:inherit;background:var(--card);color:var(--text)}
+.field input.bad{border-color:#b3412f}
+.field .err{display:none;color:#b3412f;font-size:14px;margin-top:5px}
+html[data-theme="dark"] .field .err{color:#f0998a}
+.field input.bad + .err{display:block}
+.sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sizes button{min-height:52px;border:1.5px solid var(--gold-line);border-radius:12px;background:var(--card);font-weight:600}
+.sizes button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+html[data-theme="dark"] .sizes button[aria-pressed="true"]{background:var(--gold);color:#1a1408;border-color:var(--gold)}
+.sizeprev{font-family:var(--serif);font-size:calc(17.5px * var(--fs));line-height:1.6;color:var(--read);margin:8px 0 14px}
+.fine{font-size:14px!important;color:var(--muted);margin-top:14px}
+.steps{list-style:none;padding:0!important;counter-reset:st}
+.steps li{counter-increment:st;position:relative;padding:4px 0 4px 44px;min-height:36px}
+.steps li::before{content:counter(st);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.steps svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pagetop{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .certprev{margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
 .certprev canvas{width:100%;height:auto;display:block}
 @media(max-width:520px){ .hero h1{font-size:23px} .brand .t{max-width:40vw} }
@@ -264,7 +314,7 @@ html[data-theme="dark"] .cbanner h3{color:#eaf0f8}
 <header class="top">
   <div class="topin">
     <button class="back" id="backBtn" aria-label="Back to lessons">
-      <svg viewBox="0 0 24 24"><path d="M15.5 4l-8 8 8 8 1.4-1.4L10.3 12l6.6-6.6z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M15.5 4l-8 8 8 8 1.4-1.4L10.3 12l6.6-6.6z"/></svg>Lessons
     </button>
     <div class="brand">
       <svg class="glyph" viewBox="0 0 24 24"><path d="M12 1l1.2 2.2L12 4.4l-1.2-1.2L12 1zm-.9 4.2h1.8v2.1h2.2v2H9V7.3h2.1V5.2zM5 9.3h3v1.8H5V9.3zm11 0h3v1.8h-3V9.3zM4 12h16v2H4v-2zm1 3h2.4v6H5v-6zm5.8 0h2.4v6h-2.4v-6zm6.8 0H20v6h-2.4v-6zM9 15h1.2v3.4H9V15zm4.8 0H15v3.4h-1.2V15zM3 21h18v2H3v-2z"/></svg>
@@ -274,6 +324,7 @@ html[data-theme="dark"] .cbanner h3{color:#eaf0f8}
       </div>
     </div>
     <div class="spacer"></div>
+    <button class="iconbtn" id="helpBtn" aria-label="How to use this app">?</button>
     <button class="iconbtn" id="setBtn" aria-label="Settings">
       <svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm9 4a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L16 2H8l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 003 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1c.6.5 1.3.9 2 1.2L8 22h8l.5-2.6c.7-.3 1.4-.7 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>
     </button>
@@ -299,8 +350,14 @@ html[data-theme="dark"] .cbanner h3{color:#eaf0f8}
       <p>Download a certificate to mark your preparation for the temple.</p>
       <button class="btn gold" id="getCert">Get your certificate</button>
     </div>
+    <div class="contcard" id="contCard">
+      <div class="hi" id="contHi"></div>
+      <div class="what" id="contWhat"></div>
+      <button class="btn gold big" id="contBtn"></button>
+    </div>
     <div class="rule">The Lessons</div>
     <div class="cards" id="cards"></div>
+    <button class="btn ghost helplink" id="helpLink">How to use this app</button>
     <div class="foot">
       Audio and lesson text adapted from <em>Endowed from on High: Temple Preparation Seminar</em>,<br>
       © Intellectual Reserve, Inc. For personal and ward study.
@@ -323,6 +380,8 @@ html[data-theme="dark"] .cbanner h3{color:#eaf0f8}
       </div>
     </div>
 
+    <div class="saverow" id="saveRow"></div>
+
     <div class="listen" id="listenPane">
       <div class="nowsec" id="listenSec"></div>
       <div class="lead" id="listenLead">Press play to begin.</div>
@@ -333,6 +392,12 @@ html[data-theme="dark"] .cbanner h3{color:#eaf0f8}
 
     <div class="donerow">
       <button class="btn gold" id="doneBtn">Mark lesson complete</button>
+    </div>
+    <div class="nextbox" id="nextBox">
+      <div class="tick" id="nextTick"></div>
+      <h3 id="nextTitle"></h3>
+      <button class="btn gold big" id="nextBtn"></button>
+      <button class="textbtn" id="undoBtn">Mark as not finished</button>
     </div>
   </section>
 </main>
@@ -376,6 +441,10 @@ html[data-theme="dark"] .cbanner h3{color:#eaf0f8}
   <div class="sheetin">
     <h3>Settings</h3>
     <div class="srow">
+      <div style="min-width:0"><div class="k">Your details</div><div class="d" id="setWho" style="overflow-wrap:anywhere"></div></div>
+      <button class="btn ghost" id="editBtn">Change</button>
+    </div>
+    <div class="srow">
       <div><div class="k">Dark mode</div><div class="d">Easier reading at night</div></div>
       <div class="sw" id="darkSw"><i></i></div>
     </div>
@@ -413,21 +482,103 @@ html[data-theme="dark"] .cbanner h3{color:#eaf0f8}
   </div>
 </div>
 
-<!-- NOTIFY LEADERS -->
-<div class="cover" id="notifyOverlay">
-  <div class="cmodal">
-    <div class="cmhead"><h3>Let your leaders know</h3><button class="x" id="notifyX" aria-label="Close">&times;</button></div>
-    <div class="cmbody">
-      <p style="color:var(--muted);font-size:14px;margin-bottom:12px">
-        You've finished all seven lessons. We'll send your name and today's date to your ward leaders so they know you've completed the course.
-      </p>
-      <label for="notifyName">Your full name</label>
-      <input id="notifyName" type="text" placeholder="Enter your full name" autocomplete="name">
-      <div class="donerow" style="margin:16px 0 2px;gap:10px">
-        <button class="btn gold" id="notifySend">Send</button>
-        <button class="btn ghost" id="notifySkip">Not now</button>
+<!-- WELCOME / YOUR DETAILS -->
+<div class="page" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welTitle">
+  <div class="pagein">
+    <svg class="spire" viewBox="0 0 24 24"><path d="M12 1l1.2 2.2L12 4.4l-1.2-1.2L12 1zm-.9 4.2h1.8v2.1h2.2v2H9V7.3h2.1V5.2zM5 9.3h3v1.8H5V9.3zm11 0h3v1.8h-3V9.3zM4 12h16v2H4v-2zm1 3h2.4v6H5v-6zm5.8 0h2.4v6h-2.4v-6zm6.8 0H20v6h-2.4v-6zM9 15h1.2v3.4H9V15zm4.8 0H15v3.4h-1.2V15zM3 21h18v2H3v-2z"/></svg>
+    <h2 id="welTitle" style="text-align:center">Welcome</h2>
+    <p class="lead" id="welLead" style="text-align:center"></p>
+    <form id="welForm" novalidate>
+      <div class="field"><label for="wFirst">First name</label>
+        <input id="wFirst" name="given-name" type="text" autocomplete="given-name" autocapitalize="words" maxlength="50" enterkeyhint="next">
+        <div class="err" role="alert">Please enter your first name.</div></div>
+      <div class="field"><label for="wLast">Last name</label>
+        <input id="wLast" name="family-name" type="text" autocomplete="family-name" autocapitalize="words" maxlength="50" enterkeyhint="next">
+        <div class="err" role="alert">Please enter your last name.</div></div>
+      <div class="field"><label for="wEmail">Email</label>
+        <input id="wEmail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" enterkeyhint="go">
+        <div class="err" role="alert">Please check your email. It should look like name@example.com.</div></div>
+      <div id="welSize">
+        <div class="flabel">Size of the lesson text</div>
+        <div class="sizes" id="sizes">
+          <button type="button" data-fs="1" style="font-size:15px">Regular</button>
+          <button type="button" data-fs="1.2" style="font-size:18px">Large</button>
+          <button type="button" data-fs="1.4" style="font-size:21px">Largest</button>
+        </div>
+        <p class="sizeprev">In the temple, we learn more about Heavenly Father.</p>
       </div>
-    </div>
+      <button class="btn gold big" type="submit" id="welGo">Start</button>
+      <div style="text-align:center"><button class="textbtn" type="button" id="welCancel">Cancel</button></div>
+    </form>
+    <p class="fine" id="welFine">There is no password. Your name goes on your certificate. When you finish all seven lessons, your name and email are sent to your ward leaders so they know.</p>
+  </div>
+</div>
+
+<!-- HOME SCREEN HELP -->
+<div class="page" id="install" role="dialog" aria-modal="true" aria-labelledby="insTitle">
+  <div class="pagein">
+    <h2 id="insTitle">Put the app on your home screen</h2>
+    <p class="lead">It then opens with one tap, like your other apps.</p>
+    <div id="insIos"><ol class="steps">
+        <li>Tap <strong>Share</strong> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>. If you don't see it, tap the <strong>•••</strong> button first.</li>
+        <li>Scroll down and tap <strong>Add to Home Screen</strong>. You may need to tap <strong>More</strong> to see it.</li>
+        <li>Tap <strong>Add</strong>.</li>
+        <li>Open <strong>Temple Prep</strong> from its new picture on your home screen, and always use that one.</li>
+      </ol>
+      <p class="fine">Do this before you start. If you add it later, your name and finished lessons won't move over to it.</p></div>
+    <div id="insAnd"><button class="btn gold big" id="insNow" style="display:none">Add the app now</button>
+      <div id="insSteps"><ol class="steps">
+        <li>Tap the <strong>⋮</strong> menu at the top of Chrome.</li>
+        <li>Tap <strong>Add to Home screen</strong>, then <strong>Install app</strong> if it asks.</li>
+        <li>Open <strong>Temple Prep</strong> from its new picture on your home screen.</li>
+      </ol></div></div>
+    <div style="margin-top:20px"><button class="btn ghost big" id="insSkip"></button></div>
+  </div>
+</div>
+
+<!-- GUIDE -->
+<div class="page" id="guide" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="pagein">
+    <div class="pagetop"><h2 id="gTitle">How to use this app</h2><button class="btn ghost" data-close>Close</button></div>
+    <h3>Start or continue a lesson</h3>
+    <p>Tap the large gold button at the top of the first screen. It opens the lesson where you stopped. You can also tap any lesson in the list.</p>
+    <h3>Read, listen or both</h3>
+    <ul>
+      <li><strong>Read</strong> shows the lesson text.</li>
+      <li><strong>Listen</strong> plays the recording and shows one sentence at a time.</li>
+      <li><strong>Both</strong> plays the recording and highlights the words as you follow. Tap a sentence to hear it from there.</li>
+    </ul>
+    <p>Press the round play button at the bottom to start or pause the sound. The recording sometimes uses different words from the text on the screen.</p>
+    <h3>Finish a lesson</h3>
+    <p>A lesson is finished when the recording ends, or when you tap <strong>Mark lesson complete</strong> below the text. Then tap the gold button for the next lesson.</p>
+    <h3>Go back</h3>
+    <p>Tap <strong>Lessons</strong> at the top left, or use your phone's own Back button.</p>
+    <h3>Listen without internet</h3>
+    <p>While you have a good connection, open a lesson and tap <strong>Save audio for offline</strong>. Do this for each lesson you want. The lesson text works without internet once you have opened the app.</p>
+    <h3>Make the text larger</h3>
+    <p>Tap the gear at the top right and use <strong>A−</strong> and <strong>A＋</strong>. You can turn on dark mode there too.</p>
+    <h3>Use the same phone or computer</h3>
+    <p>Your finished lessons are saved only on the device and in the browser you started with, so use the same one for all seven lessons.</p>
+    <h3>After lesson seven</h3>
+    <p>Your certificate appears on the first screen, ready to download or print. Your name and email are sent to your ward leaders so they know you finished.</p>
+    <h3>Put the app on your home screen</h3>
+    <p><strong>iPhone or iPad</strong></p>
+    <ol class="steps">
+        <li>Tap <strong>Share</strong> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>. If you don't see it, tap the <strong>•••</strong> button first.</li>
+        <li>Scroll down and tap <strong>Add to Home Screen</strong>. You may need to tap <strong>More</strong> to see it.</li>
+        <li>Tap <strong>Add</strong>.</li>
+        <li>Open <strong>Temple Prep</strong> from its new picture on your home screen, and always use that one.</li>
+      </ol>
+    <p class="fine">On an iPhone, the home screen app keeps its own record. If you already finished lessons in Safari, they won't move over, so keep using Safari.</p>
+    <p style="margin-top:16px"><strong>Android</strong></p>
+    <ol class="steps">
+        <li>Tap the <strong>⋮</strong> menu at the top of Chrome.</li>
+        <li>Tap <strong>Add to Home screen</strong>, then <strong>Install app</strong> if it asks.</li>
+        <li>Open <strong>Temple Prep</strong> from its new picture on your home screen.</li>
+      </ol>
+    <h3>If the sound doesn't start</h3>
+    <p>Check your internet connection and press play again. If it still doesn't work, close the app completely and open it again.</p>
+    <div style="margin-top:26px"><button class="btn gold big" data-close>Close</button></div>
   </div>
 </div>
 
@@ -480,8 +631,30 @@ function splitSentences(text){
   return parts.map(s=>s.trim()).filter(Boolean);
 }
 
+/* ---------------- where to go next ---------------- */
+function isDone(id){ return !!(S.progress[id]&&S.progress[id].done); }
+/* first unfinished lesson after the given one, going round to the start; null when all are done */
+function nextLesson(afterId){
+  const n=LESSONS.length, from=LESSONS.findIndex(L=>L.id===afterId);
+  for(let k=1;k<=n;k++){ const L=LESSONS[(from+k)%n]; if(!isDone(L.id)) return L; }
+  return null;
+}
+function renderContinue(){
+  const last=LESSONS.find(L=>L.id===S.lastLesson);
+  const begun=LESSONS.filter(L=>!isDone(L.id)&&lessonPct(L.id)>0).pop();
+  const L = last&&!isDone(last.id) ? last : last ? nextLesson(last.id) : (begun||nextLesson(null));
+  $("#contCard").style.display=L?"block":"none";
+  if(!L) return;
+  const started = L.id===S.lastLesson || lessonPct(L.id)>0;
+  $("#contHi").textContent=S.first?"Hello, "+S.first:"";
+  $("#contWhat").textContent=L.title;
+  $("#contBtn").textContent=(started?"Continue":"Start")+" lesson "+L.num;
+  $("#contBtn").onclick=()=>go({l:L.id,o:null});
+}
+
 /* ---------------- render home ---------------- */
 function renderHome(){
+  renderContinue();
   const c=$("#cards"); c.innerHTML="";
   LESSONS.forEach(L=>{
     const pct=lessonPct(L.id), done=S.progress[L.id]&&S.progress[L.id].done;
@@ -500,7 +673,9 @@ function renderHome(){
           <div class="lp"><i style="width:${pct}%"></i></div>
         </div>
       </div>`;
-    el.onclick=()=>openLesson(L.id);
+    el.setAttribute("role","button"); el.tabIndex=0;
+    el.onclick=()=>go({l:L.id,o:null});
+    el.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.onclick(); } };
     c.appendChild(el);
   });
   const doneCount=LESSONS.filter(L=>S.progress[L.id]&&S.progress[L.id].done).length;
@@ -540,6 +715,7 @@ function collectUnits(){
 
 function openLesson(id){
   curLesson=LESSONS.find(L=>L.id===id);
+  S.lastLesson=id; persist();
   $("#rLn").textContent="Lesson "+curLesson.num;
   $("#rTitle").textContent=curLesson.title;
   $("#rEpi").innerHTML=`“${curLesson.scripture.text}”<span class="ref">${curLesson.scripture.ref}</span>`;
@@ -550,19 +726,98 @@ function openLesson(id){
   audio.pause(); setPlayIcon(false);
   $("#missing").style.display="none";
   $("#cur").textContent="0:00"; $("#dur").textContent="0:00"; $("#seek").value=0;
-  audio.src=curLesson.audio;
-  audio.load();
-  audio.playbackRate=parseFloat(S.rate||1);
   // restore saved position
   const p=S.progress[id]||{};
-  audio.addEventListener("loadedmetadata", onMeta, {once:true});
   pendingSeek = p.pos||0;
+  prepareAudio();
+  computeTiming();
   applyMode(S.mode);
-  refreshDoneBtn();
+  refreshDoneBtn(); renderSave();
   showView("reader");
-  window.scrollTo(0,0);
+  // open at the sentence where they stopped
+  let at = S.mode==="read" ? (p.at||0) : S.mode==="both" ? (p.pos>0 ? unitAt(p.pos) : (p.at||0)) : 0;
+  if(isDone(id)) at=0;
+  if(at>0&&units[at]) window.scrollTo(0, window.scrollY+units[at].getBoundingClientRect().top-140);
+  else window.scrollTo(0,0);
 }
 let pendingSeek=0;
+
+/* ---------------- audio saved for offline ----------------
+   A saved recording is played from memory, so lessons that aren't saved keep
+   streaming exactly as before. sw.js must never delete this cache. */
+const AUDIO_CACHE="efoh-audio-v1";
+const AUDIO_MB={1:7,2:8,3:5,4:6,5:6,6:5,7:7};
+const canSave = "caches" in window && !!window.ReadableStream;
+let savedAudio=new Set(), saving={}, savedUrl=null, savedUrlFor=0;
+function audioKey(L){ return new URL(L.audio,location.href).href; }
+const savedReady = !canSave ? Promise.resolve() : caches.open(AUDIO_CACHE).then(c=>c.keys()).then(ks=>{
+  const urls=new Set(ks.map(k=>k.url)); LESSONS.forEach(L=>{ if(urls.has(audioKey(L))) savedAudio.add(L.id); });
+}).catch(()=>{});
+function setAudioSource(){
+  audio.src = savedUrlFor===curLesson.id ? savedUrl : curLesson.audio;
+  audio.load();
+  audio.playbackRate=parseFloat(S.rate||1);
+}
+function dropSavedUrl(){ if(savedUrl) URL.revokeObjectURL(savedUrl); savedUrl=null; savedUrlFor=0; }
+function useBlob(L,blob){ dropSavedUrl(); savedUrl=URL.createObjectURL(blob); savedUrlFor=L.id; }
+function prepareAudio(){
+  const L=curLesson;
+  audio.removeAttribute("src"); audio.load(); dropSavedUrl();
+  audio.addEventListener("loadedmetadata", onMeta, {once:true});
+  savedReady.then(()=> savedAudio.has(L.id) ? caches.open(AUDIO_CACHE).then(c=>c.match(audioKey(L))).then(r=>r&&r.blob()) : null)
+    .catch(()=>null).then(blob=>{
+      if(curLesson!==L) return;
+      renderSave();
+      if(blob) useBlob(L,blob);
+      if(!audioPrimed) setAudioSource();     // they may already have pressed play
+    });
+}
+function renderSave(){
+  const row=$("#saveRow"); if(!curLesson) return;
+  if(!canSave){ row.style.display="none"; return; }
+  const id=curLesson.id;
+  if(id in saving){
+    row.innerHTML=`<span role="status">Saving audio… <span id="savePct">${saving[id]}</span>%. Keep the app open.</span>`;
+  } else if(savedAudio.has(id)){
+    row.innerHTML='<span class="ok">✓ Audio saved on this device</span><button class="textbtn" id="unsaveBtn">Remove</button>';
+    $("#unsaveBtn").onclick=()=>removeAudio(LESSONS.find(L=>L.id===id));
+  } else {
+    row.innerHTML=`<button class="btn ghost" id="saveBtn">Save audio for offline (${AUDIO_MB[id]} MB)</button>`;
+    $("#saveBtn").onclick=()=>saveAudio(LESSONS.find(L=>L.id===id));
+  }
+}
+async function saveAudio(L){
+  if(L.id in saving) return;
+  saving[L.id]=0; renderSave();
+  try{
+    const res=await fetch(L.audio);
+    if(res.status!==200) throw new Error("HTTP "+res.status);
+    const total=+res.headers.get("Content-Length")||0, parts=[]; let got=0;
+    const reader=res.body.getReader();
+    for(;;){
+      const {done,value}=await reader.read(); if(done) break;
+      parts.push(value); got+=value.length;
+      saving[L.id]=total?Math.min(99,Math.round(got/total*100)):0;
+      const el=$("#savePct"); if(el&&curLesson===L) el.textContent=saving[L.id];
+    }
+    if(!got || (total && got<total)) throw new Error("incomplete");
+    const blob=new Blob(parts,{type:"audio/mpeg"});
+    const c=await caches.open(AUDIO_CACHE);
+    await c.put(audioKey(L), new Response(blob,{headers:{"Content-Type":"audio/mpeg","Content-Length":String(got)}}));
+    savedAudio.add(L.id);
+    if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+    if(curLesson===L && audio.paused){ pendingSeek=audio.readyState>=1?audio.currentTime:pendingSeek; useBlob(L,blob); audioPrimed=false; }
+    toast("Lesson "+L.num+" is saved. You can listen without internet.");
+  }catch(e){
+    toast(e&&e.name==="QuotaExceededError" ? "There isn't enough space on this device to save the audio."
+      : "The audio wasn't saved. Check your connection and try again.", 6000);
+  }
+  delete saving[L.id]; renderSave();
+}
+async function removeAudio(L){
+  try{ const c=await caches.open(AUDIO_CACHE); await c.delete(audioKey(L)); savedAudio.delete(L.id); toast("Saved audio removed."); }catch(e){}
+  renderSave();
+}
 
 /* ---------------- start audio ----------------
    Some phones (iOS 26 home-screen apps, WebKit bug 295518) stay silent unless the
@@ -577,9 +832,7 @@ function startPlayback(at){
     pendingSeek=pos;
     $("#missing").style.display="none";
     audio.addEventListener("loadedmetadata", onMeta, {once:true});
-    audio.src=curLesson.audio;
-    audio.load();
-    audio.playbackRate=parseFloat(S.rate||1);
+    setAudioSource();
   } else if(at!=null) audio.currentTime=at;
   const id=curLesson.id;
   const p=audio.play();
@@ -594,7 +847,8 @@ function audioFailed(why){
   audioPrimed=false;                       // the next tap starts from scratch
   audio.pause(); setPlayIcon(false);
   const code=why+", "+(audio.error?audio.error.code:0)+"-"+audio.networkState+"-"+audio.readyState;
-  toast("The audio didn't start. Check your connection and press play again. ("+code+")", 9000);
+  toast(navigator.onLine===false ? "You're offline and this lesson's audio isn't saved on this device. You can still read it."
+    : "The audio didn't start. Check your connection and press play again. ("+code+")", 9000);
 }
 function onMeta(){
   computeTiming();
@@ -656,14 +910,15 @@ function highlight(i){
   }
   if(S.mode==="listen") updateListen();
 }
-function curUnitIndex(){
+function curUnitIndex(){ return unitAt(audio.currentTime); }
+function unitAt(t){
   if(!timing.length) return -1;
-  const t=audio.currentTime; let lo=0,hi=timing.length-1,ans=-1;   // -1 = still in the spoken introduction
+  let lo=0,hi=timing.length-1,ans=-1;   // -1 = still in the spoken introduction
   while(lo<=hi){ const mid=(lo+hi)>>1; if(timing[mid]<=t){ans=mid;lo=mid+1;}else hi=mid-1; }
   return ans;
 }
 function updateListen(){
-  const i=activeIdx>=0?activeIdx:0;
+  const i=activeIdx>=0?activeIdx:Math.max(0,unitAt(audio.readyState>=1?audio.currentTime:pendingSeek));
   const u=units[i];
   $("#listenSec").textContent = curLesson?("Lesson "+curLesson.num):"";
   $("#listenLead").textContent = u? (u.dataset.text||u.textContent) : "Press play to begin.";
@@ -702,27 +957,85 @@ $("#rate").onchange=e=>{ audio.playbackRate=parseFloat(e.target.value); S.rate=e
 $$("#seg button").forEach(b=> b.onclick=()=>applyMode(b.dataset.mode));
 $("#followSw").onclick=function(){ S.follow=!S.follow; this.classList.toggle("on",S.follow); persist(); };
 window.addEventListener("scroll",()=>{ if(S.mode==="both" && Date.now()>autoScrollUntil) userScrollUntil=Date.now()+2600; },{passive:true});
+/* remember the reading place too, so Continue works for people who only read */
+let readT=0;
+window.addEventListener("scroll",()=>{
+  clearTimeout(readT); readT=setTimeout(()=>{
+    if(S.mode!=="read" || !curLesson || !$("#reader").classList.contains("active") || !units.length) return;
+    const first=units.findIndex(u=>u.getBoundingClientRect().bottom>130); if(first<0) return;
+    let seen=first; while(seen<units.length&&units[seen].getBoundingClientRect().top<window.innerHeight) seen++;
+    const p=S.progress[curLesson.id]||(S.progress[curLesson.id]={});
+    p.at=first; if(first>0) p.pct=Math.max(p.pct||0, Math.min(99,seen/units.length*100));
+    persist();
+  },200);
+},{passive:true});
 
-/* done button */
+/* done button and next step */
 function refreshDoneBtn(){
-  const done=curLesson&&S.progress[curLesson.id]&&S.progress[curLesson.id].done;
-  const b=$("#doneBtn");
-  b.textContent=done?"✓ Completed":"Mark lesson complete";
-  b.className="btn "+(done?"done":"gold");
+  if(!curLesson) return;
+  const done=isDone(curLesson.id);
+  $("#doneBtn").style.display=done?"none":"";
+  $("#nextBox").classList.toggle("show",done);
+  if(!done) return;
+  const nx=nextLesson(curLesson.id), left=LESSONS.filter(L=>!isDone(L.id)).length;
+  $("#nextTick").textContent="✓ Lesson "+curLesson.num+" of "+LESSONS.length+" done";
+  $("#nextTitle").textContent=nx ? "Next: "+nx.title : "You've completed all seven lessons";
+  $("#nextBtn").textContent=nx ? (left===1?"Go to your last lesson":"Go to lesson "+nx.num) : "Get your certificate";
+  $("#nextBtn").onclick=()=> nx ? go({l:nx.id,o:null},true) : go({l:navState.l,o:"certOverlay"});
 }
-$("#doneBtn").onclick=()=>{ if(!curLesson) return; const done=S.progress[curLesson.id]&&S.progress[curLesson.id].done; markDone(!done); };
+$("#doneBtn").onclick=()=>markDone(true);
+$("#undoBtn").onclick=()=>markDone(false);
 function markDone(v){
   if(!curLesson)return;
   const p=S.progress[curLesson.id]||(S.progress[curLesson.id]={});
-  p.done=v; if(v)p.pct=100; persist(); refreshDoneBtn();
-  if(v) maybeNotify();
+  p.done=v;
+  if(v){ if(allLessonsDone()&&!S.completedAt) S.completedAt=Date.now(); }
+  else if(p.pct>=99) p.pct=99;
+  persist(); refreshDoneBtn();
+  if(v){ $("#nextBox").scrollIntoView({behavior:"smooth",block:"nearest"}); maybeNotify(); }
 }
 
-/* ---------------- nav ---------------- */
+/* ---------------- nav ----------------
+   Every screen is a browser history entry {l: lesson id, o: open panel}, so the
+   phone's Back button closes a panel or returns to the lesson list. */
+const PANELS=["sheet","certOverlay","guide","welcome","install"];
+let navState={l:null,o:null}, homeScroll=0, backPending=false;
+function go(n,replace){ history[replace?"replaceState":"pushState"](n,""); applyNav(n); }
+function goBack(){
+  if(backPending) return;                  // a double tap must not leave the app
+  backPending=true; setTimeout(()=>{backPending=false;},700); history.back();
+}
+function applyNav(n){
+  const l=LESSONS.some(L=>L.id===n.l)?n.l:null, o=PANELS.includes(n.o)?n.o:null, was=navState;
+  navState={l,o};
+  if(l!==was.l){
+    if(was.l===null) homeScroll=window.scrollY;
+    if(l!==null) openLesson(l); else { showView("home"); window.scrollTo(0,homeScroll); }
+  }
+  if(o==="certOverlay"&&was.o!==o) fillCert();
+  if(o==="welcome"&&was.o!==o) fillWelcome();
+  if(o==="sheet") $("#setWho").textContent=[S.name,S.email].filter(Boolean).join(" · ");
+  showPanels();
+}
+/* sign-in stands in front of everything until it is filled in */
+function showPanels(){
+  let o=navState.o;
+  if(!signedIn()) o = installFirst() ? "install" : "welcome";
+  PANELS.forEach(id=>{ const el=$("#"+id), on=id===o; if(on&&!el.classList.contains("show")) el.scrollTop=0; el.classList.toggle("show",on); });
+  if(o==="install") fillInstall();
+  document.body.style.overflow=o?"hidden":"";
+}
+history.scrollRestoration="manual";
+window.addEventListener("popstate",e=>{ backPending=false; applyNav(e.state||{l:null,o:null}); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&navState.o&&signedIn()) goBack(); });
+$$("[data-close]").forEach(b=>b.onclick=goBack);
+function openPanel(o){ go({l:navState.l,o}); }
+
 function showView(v){
   $$(".view").forEach(x=>x.classList.toggle("active",x.id===v));
   const reader = v==="reader";
   $("#backBtn").style.display = reader?"flex":"none";
+  document.body.classList.toggle("in-lesson",reader);
   if(!reader){
     audio.pause(); $("#player").classList.remove("show");
     document.body.classList.remove("listen-mode","both");
@@ -730,12 +1043,75 @@ function showView(v){
     persist(); renderHome();
   }
 }
-$("#backBtn").onclick=()=>showView("home");
+$("#backBtn").onclick=goBack;
+$("#helpBtn").onclick=$("#helpLink").onclick=()=>openPanel("guide");
+
+/* ---------------- sign-in ---------------- */
+function signedIn(){ return !!(S.first&&S.last&&S.email); }
+function fillWelcome(){
+  const edit=signedIn(), old=(S.name||"").trim().split(/\s+/);   // earlier versions only kept a full name
+  $("#welTitle").textContent=edit?"Your details":"Welcome";
+  $("#welLead").textContent=edit?"":"Tell us who you are, then start your first lesson. You only do this once.";
+  if(!edit && Object.keys(S.progress).length) $("#welLead").textContent="Please add your details once. Your finished lessons are still here.";
+  $("#wFirst").value=S.first||old[0]||"";
+  $("#wLast").value=S.last||old.slice(1).join(" ");
+  $("#wEmail").value=S.email||"";
+  $("#welGo").textContent=edit?"Save":"Start";
+  $("#welCancel").style.display=edit?"":"none";
+  $("#welSize").style.display=edit?"none":"";
+  $$("#welForm input").forEach(i=>i.classList.remove("bad"));
+  markSize();
+}
+function markSize(){ $$("#sizes button").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.fs===S.fs))); }
+$$("#sizes button").forEach(b=>b.onclick=()=>{ S.fs=+b.dataset.fs; applyFont(); persist(); markSize(); });
+const FIELDS=[["#wFirst",v=>!!v],["#wLast",v=>!!v],["#wEmail",v=>/^[^\s@]+@[^\s@]+\.[^\s@.]+$/.test(v)]];
+FIELDS.forEach(([sel,ok])=>{ $(sel).oninput=e=>{ if(ok(e.target.value.trim())) e.target.classList.remove("bad"); }; });
+$("#welCancel").onclick=goBack;
+$("#welForm").onsubmit=e=>{
+  e.preventDefault();
+  let bad=null;
+  FIELDS.forEach(([sel,ok])=>{ const i=$(sel), good=ok(i.value.trim()); i.classList.toggle("bad",!good); if(!good&&!bad) bad=i; });
+  if(bad){ bad.focus(); return; }
+  const edit=signedIn(), clean=sel=>$(sel).value.trim().replace(/\s+/g," ");
+  S.first=clean("#wFirst"); S.last=clean("#wLast"); S.email=clean("#wEmail");
+  const name=S.first+" "+S.last;
+  if(name!==S.name) delete S.certName;
+  S.name=name; persist();
+  if(document.activeElement) document.activeElement.blur();   // put the phone's keyboard away
+  renderContinue();
+  if(edit){ goBack(); toast("Saved."); return; }
+  window.scrollTo(0,0);
+  if(platform==="android"&&!standalone&&!S.installSeen) openPanel("install"); else showPanels();
+  maybeNotify();
+};
+
+/* ---------------- home screen help ----------------
+   An iPhone home screen app can't see what was saved in Safari, so iPhones get
+   this before signing in. On Android the two share data, so it comes after. */
+const ua=navigator.userAgent;
+const platform = /iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1) ? "ios" : /Android/.test(ua) ? "android" : "";
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+let installPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installPrompt=e; fillInstall(); });
+function installFirst(){ return platform==="ios"&&!standalone&&!S.installSeen&&!Object.keys(S.progress).length; }
+function fillInstall(){
+  const ios=platform==="ios";
+  $("#insIos").style.display=ios?"":"none"; $("#insAnd").style.display=ios?"none":"";
+  $("#insNow").style.display=installPrompt?"":"none"; $("#insSteps").style.display=installPrompt?"none":"";
+  $("#insSkip").textContent=ios?"Skip and use it here":"Not now";
+}
+function closeInstall(){
+  S.installSeen=true; persist();
+  if(navState.o==="install") goBack(); else { fillWelcome(); showPanels(); }
+}
+$("#insSkip").onclick=closeInstall;
+$("#insNow").onclick=()=>{ const p=installPrompt; installPrompt=null; if(p) p.prompt(); closeInstall(); };
 
 /* settings */
-$("#setBtn").onclick=()=>$("#sheet").classList.add("show");
-$("#closeSet").onclick=()=>$("#sheet").classList.remove("show");
-$("#sheet").onclick=e=>{ if(e.target.id==="sheet") $("#sheet").classList.remove("show"); };
+$("#setBtn").onclick=()=>openPanel("sheet");
+$("#editBtn").onclick=()=>openPanel("welcome");
+$("#closeSet").onclick=goBack;
+$("#sheet").onclick=e=>{ if(e.target.id==="sheet") goBack(); };
 $("#darkSw").onclick=function(){ S.theme=S.theme==="dark"?"light":"dark"; applyTheme(); persist(); };
 function applyTheme(){ document.documentElement.dataset.theme=S.theme; $("#darkSw").classList.toggle("on",S.theme==="dark");
   document.querySelector('meta[name=theme-color]').content = S.theme==="dark"?"#0f2138":"#20406a"; }
@@ -744,20 +1120,21 @@ function applyFont(){ document.documentElement.style.setProperty("--fs",String(S
   if(audio&&isFinite(audio.duration))computeTiming(); }
 $("#fPlus").onclick=()=>{ S.fs=Math.min(1.5,+(S.fs+0.1).toFixed(2)); applyFont(); persist(); };
 $("#fMinus").onclick=()=>{ S.fs=Math.max(0.85,+(S.fs-0.1).toFixed(2)); applyFont(); persist(); };
-$("#resetBtn").onclick=()=>{ if(confirm("Clear all progress and saved spots? This can't be undone.")){ S.progress={}; S.notified=false; S.noticeDeclined=false; delete S.pendingNotice; persist(); renderHome(); refreshDoneBtn(); alert("Progress cleared."); } };
+$("#resetBtn").onclick=()=>{ if(confirm("Clear all progress and saved spots? This can't be undone.")){ S.progress={}; S.notified=false; S.noticeDeclined=false; delete S.pendingNotice; delete S.lastLesson; delete S.completedAt; persist(); renderHome(); refreshDoneBtn(); alert("Progress cleared."); } };
 
 /* ---------------- init ---------------- */
 applyTheme(); applyFont();
 $("#followSw").classList.toggle("on", !!S.follow);
 $("#rate").value=String(S.rate||"1");
 audio.playbackRate=parseFloat(S.rate||1);
-renderHome();
 ensureTimings();
 window.addEventListener("beforeunload",persist);
+window.addEventListener("pagehide",persist);
 
 /* ---------------- certificate ---------------- */
 const TEMPLE_PATH="M12 1l1.2 2.2L12 4.4l-1.2-1.2L12 1zm-.9 4.2h1.8v2.1h2.2v2H9V7.3h2.1V5.2zM5 9.3h3v1.8H5V9.3zm11 0h3v1.8h-3V9.3zM4 12h16v2H4v-2zm1 3h2.4v6H5v-6zm5.8 0h2.4v6h-2.4v-6zm6.8 0H20v6h-2.4v-6zM9 15h1.2v3.4H9V15zm4.8 0H15v3.4h-1.2V15zM3 21h18v2H3v-2z";
 function fmtDate(d){ return d.toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"}); }
+function finishedOn(){ return new Date(S.completedAt||Date.now()); }
 function drawCertificate(name){
   const c=$("#certCanvas"); if(!c) return; const x=c.getContext("2d"); if(!x) return; const W=c.width,H=c.height;
   x.clearRect(0,0,W,H);
@@ -775,30 +1152,38 @@ function drawCertificate(name){
   x.fillStyle="#6f7686"; x.font="italic 30px Georgia, serif";
   x.fillText("This certifies that", W/2, 548);
   const nm=(name&&name.trim())?name.trim():"Your Name";
-  x.fillStyle="#20406a"; x.font="italic 600 74px Georgia, serif";
-  x.fillText(nm, W/2, 656);
-  const nw=Math.min(W-280, x.measureText(nm).width+140);
+  x.fillStyle="#20406a";
+  const room=W-280, face=px=>{ x.font="italic 600 "+px+"px Georgia, serif"; };
+  const fit=(lines,max,min)=>{ let px=max; face(px); while(px>min&&lines.some(t=>x.measureText(t).width>room)){ px-=2; face(px); } return px; };
+  let lines=[nm], px=fit(lines,74,46);
+  if(x.measureText(nm).width>room && nm.includes(" ")){       // very long: two lines, split near the middle
+    const mid=nm.length/2, at=[...nm.matchAll(/ /g)].map(m=>m.index).sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid))[0];
+    lines=[nm.slice(0,at),nm.slice(at+1)]; px=fit(lines,48,24);
+  }
+  if(lines.length===2){ x.fillText(lines[0],W/2,666-px*1.1,room); x.fillText(lines[1],W/2,666,room); }
+  else x.fillText(nm,W/2,656,room);
+  const nw=Math.min(room, Math.max(...lines.map(t=>x.measureText(t).width))+140);
   x.strokeStyle="#e0d2ad"; x.lineWidth=2; x.beginPath(); x.moveTo(W/2-nw/2,690); x.lineTo(W/2+nw/2,690); x.stroke();
   x.fillStyle="#22303f"; x.font="30px Georgia, serif";
   x.fillText("has completed the seven-lesson temple preparation course", W/2, 766);
   x.fillStyle="#20406a"; x.font="600 44px Georgia, serif";
   x.fillText("Endowed from on High", W/2, 832);
   x.fillStyle="#6f7686"; x.font="26px Georgia, serif";
-  x.fillText("Completed "+fmtDate(new Date()), W/2, 912);
+  x.fillText("Completed "+fmtDate(finishedOn()), W/2, 912);
   x.fillStyle="#8a7320"; x.font="italic 26px Georgia, serif";
   x.fillText("\u201C\u2026that thy servants may go forth from this house armed with thy power.\u201D", W/2, 1002);
   x.fillStyle="#be9648"; x.font="600 22px Georgia, serif"; try{x.letterSpacing="2px";}catch(e){}
   x.fillText("D&C 109:22", W/2, 1044); try{x.letterSpacing="0px";}catch(e){}
 }
-function openCert(){ $("#certName").value=S.name||""; drawCertificate(S.name||""); $("#certOverlay").classList.add("show"); }
-$("#getCert").onclick=openCert;
-$("#certX").onclick=()=>$("#certOverlay").classList.remove("show");
-$("#certOverlay").onclick=e=>{ if(e.target.id==="certOverlay") $("#certOverlay").classList.remove("show"); };
+function fillCert(){ const n=S.certName||S.name||""; $("#certName").value=n; drawCertificate(n); }
+$("#getCert").onclick=()=>openPanel("certOverlay");
+$("#certX").onclick=goBack;
+$("#certOverlay").onclick=e=>{ if(e.target.id==="certOverlay") goBack(); };
 $("#certName").oninput=()=>{ drawCertificate($("#certName").value); };
-$("#certName").onchange=()=>{ S.name=$("#certName").value.trim(); persist(); };
+$("#certName").onchange=()=>{ S.certName=$("#certName").value.trim(); persist(); };
 $("#certDownload").onclick=()=>{
   drawCertificate($("#certName").value);
-  const c=$("#certCanvas"); const fn=( ($("#certName").value.trim()||"Certificate").replace(/[^\w\s-]/g,"").replace(/\s+/g,"-") )+"-Endowed-from-on-High.png";
+  const c=$("#certCanvas"); const fn=( ($("#certName").value.trim()||"Certificate").replace(/[^\p{L}\p{M}\p{N}\s-]/gu,"").replace(/\s+/g,"-") )+"-Endowed-from-on-High.png";
   c.toBlob(b=>{ if(!b) return; const u=URL.createObjectURL(b); const a=document.createElement("a"); a.href=u; a.download=fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),1500); });
 };
 $("#certPrint").onclick=()=>{
@@ -811,8 +1196,7 @@ $("#certPrint").onclick=()=>{
 };
 
 /* ---------------- notify leaders ---------------- */
-/* Paste the Apps Script Web App URL here (ends in /exec). While it is blank the
-   app does not ask for a name or promise that leaders will be told. */
+/* Paste the Apps Script Web App URL here (ends in /exec). */
 const NOTIFY_URL = "https://script.google.com/macros/s/AKfycbyH9Wb2w8gBZDXxnjhHwCULCWyqfymrQNKZA-ofE0Q84xsRVdVsA0V23ukeTRRd1EIG/exec";
 
 function toast(msg, ms){
@@ -853,29 +1237,23 @@ function sendNotice(payload){
 function maybeNotify(){
   if(!NOTIFY_URL || S.notified || S.noticeDeclined || S.pendingNotice) return;
   if(!allLessonsDone()) return;
-  const nm = (S.name||"").trim();
-  if(nm){ sendNotice(newNotice(nm)); return; }
-  $("#notifyName").value = "";
-  $("#notifyOverlay").classList.add("show");
+  if(signedIn()) sendNotice(newNotice());
 }
 /* the id lets the script ignore a repeat of a notice it already received */
-function newNotice(name){
-  return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,10), name, date:fmtDate(new Date())};
+function newNotice(){
+  return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,10), name:S.name, email:S.email, date:fmtDate(finishedOn())};
 }
-$("#notifySend").onclick = ()=>{
-  const nm = $("#notifyName").value.trim();
-  if(!nm){ $("#notifyName").focus(); return; }
-  S.name = nm; persist();
-  $("#notifyOverlay").classList.remove("show");
-  sendNotice(newNotice(nm));
-};
-$("#notifySkip").onclick = ()=>{ S.noticeDeclined=true; persist(); $("#notifyOverlay").classList.remove("show"); };
-$("#notifyX").onclick = ()=>{ $("#notifyOverlay").classList.remove("show"); };
-$("#notifyOverlay").onclick = (e)=>{ if(e.target.id==="notifyOverlay") $("#notifyOverlay").classList.remove("show"); };
-
 /* retry a queued notice on load and whenever we regain connectivity */
 window.addEventListener("online", deliverNotice);
 deliverNotice();
+
+/* ---------------- first screen ---------------- */
+if(allLessonsDone()&&!S.completedAt){       // finished before the app kept the date
+  S.completedAt=Date.parse(S.pendingNotice&&S.pendingNotice.date)||Date.now(); persist();
+}
+renderHome();
+if(!signedIn()) fillWelcome();
+go(history.state||{l:null,o:null},true);
 maybeNotify();
 
 /* service worker */
