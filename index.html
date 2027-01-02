@@ -213,6 +213,7 @@ html[data-theme="dark"] .rate{color:var(--celest)}
 .followtog{display:flex;align-items:center;gap:7px;justify-content:center;margin-top:8px;font-size:11.5px;color:var(--muted)}
 .sw{width:34px;height:19px;border-radius:20px;background:var(--line);position:relative;transition:.18s;flex:0 0 auto}
 .sw i{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.sw::after{content:"";position:absolute;inset:-12px -8px}
 .sw.on{background:var(--gold)} .sw.on i{left:17px}
 
 /* settings sheet */
@@ -431,7 +432,7 @@ html[data-theme="dark"] .sizes button[aria-pressed="true"]{background:var(--gold
     </div>
     <div class="followtog" id="followRow">
       <span id="followLbl">Follow along — highlight &amp; scroll with the audio</span>
-      <div class="sw on" id="followSw"><i></i></div>
+      <button class="sw on" id="followSw" role="switch" aria-checked="true" aria-label="Follow along"><i></i></button>
     </div>
   </div>
 </div>
@@ -446,12 +447,12 @@ html[data-theme="dark"] .sizes button[aria-pressed="true"]{background:var(--gold
     </div>
     <div class="srow">
       <div><div class="k">Dark mode</div><div class="d">Easier reading at night</div></div>
-      <div class="sw" id="darkSw"><i></i></div>
+      <button class="sw" id="darkSw" role="switch" aria-checked="false" aria-label="Dark mode"><i></i></button>
     </div>
     <div class="srow" style="flex-direction:column;align-items:stretch;gap:11px">
       <div style="display:flex;align-items:center;justify-content:space-between">
         <div><div class="k">Reading text size</div><div class="d">Changes the lesson text (preview below)</div></div>
-        <div class="fontctl"><button id="fMinus">A−</button><span id="fPct">100%</span><button id="fPlus">A＋</button></div>
+        <div class="fontctl"><button id="fMinus" aria-label="Smaller text">A−</button><span id="fPct">100%</span><button id="fPlus" aria-label="Larger text">A＋</button></div>
       </div>
       <div id="fPreview">In the temple, we learn more about Heavenly Father and Jesus Christ.</div>
     </div>
@@ -549,18 +550,27 @@ html[data-theme="dark"] .sizes button[aria-pressed="true"]{background:var(--gold
       <li><strong>Both</strong> plays the recording and highlights the words as you follow. Tap a sentence to hear it from there.</li>
     </ul>
     <p>Press the round play button at the bottom to start or pause the sound. The recording sometimes uses different words from the text on the screen.</p>
+    <h3>Move around in the recording</h3>
+    <ul>
+      <li>The two small round buttons go back or forward 15 seconds.</li>
+      <li>Drag the gold dot on the line to move to any part.</li>
+      <li>Tap <strong>1×</strong> to make the voice slower or faster.</li>
+      <li>In <strong>Both</strong>, the page moves along with the voice. Turn off <strong>Follow along</strong> to stop that.</li>
+    </ul>
     <h3>Finish a lesson</h3>
-    <p>A lesson is finished when the recording ends, or when you tap <strong>Mark lesson complete</strong> below the text. Then tap the gold button for the next lesson.</p>
+    <p>A lesson is finished when the recording ends, or when you tap <strong>Mark lesson complete</strong> below the text. Then tap the gold button for the next lesson. If you finished one by mistake, tap <strong>Mark as not finished</strong>.</p>
     <h3>Go back</h3>
     <p>Tap <strong>Lessons</strong> at the top left, or use your phone's own Back button.</p>
     <h3>Listen without internet</h3>
     <p>While you have a good connection, open a lesson and tap <strong>Save audio for offline</strong>. Do this for each lesson you want. The lesson text works without internet once you have opened the app.</p>
     <h3>Make the text larger</h3>
     <p>Tap the gear at the top right and use <strong>A−</strong> and <strong>A＋</strong>. You can turn on dark mode there too.</p>
+    <h3>Change your name or email</h3>
+    <p>Tap the gear at the top right, then <strong>Change</strong> next to your details.</p>
     <h3>Use the same phone or computer</h3>
     <p>Your finished lessons are saved only on the device and in the browser you started with, so use the same one for all seven lessons.</p>
     <h3>After lesson seven</h3>
-    <p>Your certificate appears on the first screen, ready to download or print. Your name and email are sent to your ward leaders so they know you finished.</p>
+    <p>Your certificate appears on the first screen, ready to download or print. You can change the name on it first. Your name and email are sent to your ward leaders so they know you finished.</p>
     <h3>Put the app on your home screen</h3>
     <p><strong>iPhone or iPad</strong></p>
     <ol class="steps">
@@ -576,6 +586,8 @@ html[data-theme="dark"] .sizes button[aria-pressed="true"]{background:var(--gold
         <li>Tap <strong>Add to Home screen</strong>, then <strong>Install app</strong> if it asks.</li>
         <li>Open <strong>Temple Prep</strong> from its new picture on your home screen.</li>
       </ol>
+    <h3>Start all over</h3>
+    <p>Tap the gear, then <strong>Reset</strong>. This clears your finished lessons on this device and can't be undone.</p>
     <h3>If the sound doesn't start</h3>
     <p>Check your internet connection and press play again. If it still doesn't work, close the app completely and open it again.</p>
     <div style="margin-top:26px"><button class="btn gold big" data-close>Close</button></div>
@@ -950,13 +962,23 @@ let saveT=0; function throttleSave(){ const n=Date.now(); if(n-saveT>2500){saveT
 
 /* ---------------- controls ---------------- */
 $("#play").onclick=()=>{ if(audio.paused) startPlayback(); else audio.pause(); };
-$("#back15").onclick=()=>{ audio.currentTime=Math.max(0,audio.currentTime-15); };
-$("#fwd15").onclick=()=>{ audio.currentTime=Math.min(audio.duration||1e9,audio.currentTime+15); };
-$("#seek").oninput=e=>{ if(audio.duration){ audio.currentTime=e.target.value/1000*audio.duration; } };
+$("#back15").onclick=()=>{ userScrollUntil=0; audio.currentTime=Math.max(0,audio.currentTime-15); };
+$("#fwd15").onclick=()=>{ userScrollUntil=0; audio.currentTime=Math.min(audio.duration||1e9,audio.currentTime+15); };
+$("#seek").oninput=e=>{ if(audio.duration){ userScrollUntil=0; audio.currentTime=e.target.value/1000*audio.duration; } };
 $("#rate").onchange=e=>{ audio.playbackRate=parseFloat(e.target.value); S.rate=e.target.value; persist(); };
 $$("#seg button").forEach(b=> b.onclick=()=>applyMode(b.dataset.mode));
-$("#followSw").onclick=function(){ S.follow=!S.follow; this.classList.toggle("on",S.follow); persist(); };
-window.addEventListener("scroll",()=>{ if(S.mode==="both" && Date.now()>autoScrollUntil) userScrollUntil=Date.now()+2600; },{passive:true});
+$("#followSw").onclick=function(){ S.follow=!S.follow; setSwitch(this,S.follow); persist(); };
+/* the app's own scroll can take longer than a second, so it counts as the app's until it
+   stops, unless the person touches the page or turns the wheel */
+window.addEventListener("scroll",()=>{
+  const now=Date.now();
+  if(now<=autoScrollUntil) autoScrollUntil=Math.max(autoScrollUntil,now+200);
+  else if(S.mode==="both") userScrollUntil=now+2600;
+},{passive:true});
+["touchmove","wheel"].forEach(t=>window.addEventListener(t,e=>{
+  if(e.target.closest&&e.target.closest("#player")) return;      // moving the slider is not scrolling
+  autoScrollUntil=0; if(S.mode==="both") userScrollUntil=Date.now()+2600;
+},{passive:true}));
 /* remember the reading place too, so Continue works for people who only read */
 let readT=0;
 window.addEventListener("scroll",()=>{
@@ -1114,18 +1136,27 @@ $("#editBtn").onclick=()=>openPanel("welcome");
 $("#closeSet").onclick=goBack;
 $("#sheet").onclick=e=>{ if(e.target.id==="sheet") goBack(); };
 $("#darkSw").onclick=function(){ S.theme=S.theme==="dark"?"light":"dark"; applyTheme(); persist(); };
-function applyTheme(){ document.documentElement.dataset.theme=S.theme; $("#darkSw").classList.toggle("on",S.theme==="dark");
+function setSwitch(el,on){ el.classList.toggle("on",on); el.setAttribute("aria-checked",String(on)); }
+function applyTheme(){ document.documentElement.dataset.theme=S.theme; setSwitch($("#darkSw"),S.theme==="dark");
   document.querySelector('meta[name=theme-color]').content = S.theme==="dark"?"#0f2138":"#20406a"; }
 function applyFont(){ document.documentElement.style.setProperty("--fs",String(S.fs));
   const pct=$("#fPct"); if(pct) pct.textContent=Math.round(S.fs*100)+"%";
   if(audio&&isFinite(audio.duration))computeTiming(); }
 $("#fPlus").onclick=()=>{ S.fs=Math.min(1.5,+(S.fs+0.1).toFixed(2)); applyFont(); persist(); };
 $("#fMinus").onclick=()=>{ S.fs=Math.max(0.85,+(S.fs-0.1).toFixed(2)); applyFont(); persist(); };
-$("#resetBtn").onclick=()=>{ if(confirm("Clear all progress and saved spots? This can't be undone.")){ S.progress={}; S.notified=false; S.noticeDeclined=false; delete S.pendingNotice; delete S.lastLesson; delete S.completedAt; persist(); renderHome(); refreshDoneBtn(); alert("Progress cleared."); } };
+/* a lesson left open must not write its old spot back after a reset */
+function restartOpenLesson(){
+  if(!curLesson) return;
+  audio.pause(); pendingSeek=0; if(audio.readyState>=1) audio.currentTime=0;
+  clearActive(); $("#cur").textContent="0:00"; $("#seek").value=0;
+  if(navState.l!==null) window.scrollTo(0,0);
+  if(S.mode==="listen") updateListen();
+}
+$("#resetBtn").onclick=()=>{ if(confirm("Clear all progress and saved spots? This can't be undone.")){ S.progress={}; S.notified=false; S.noticeDeclined=false; delete S.pendingNotice; delete S.lastLesson; delete S.completedAt; restartOpenLesson(); persist(); renderHome(); refreshDoneBtn(); alert("Progress cleared."); } };
 
 /* ---------------- init ---------------- */
 applyTheme(); applyFont();
-$("#followSw").classList.toggle("on", !!S.follow);
+setSwitch($("#followSw"), !!S.follow);
 $("#rate").value=String(S.rate||"1");
 audio.playbackRate=parseFloat(S.rate||1);
 ensureTimings();
